@@ -401,7 +401,7 @@ app.Run();
 
 ### 5.3. `run.cmd`
 
-Скрипт сначала ищет `dotnet` в `PATH`. Если не нашёл — проверяет `%USERPROFILE%\.dotnet\dotnet.exe`. На этой машине SDK установлен именно в пользовательскую папку, поэтому скрипт выставляет `DOTNET_ROOT` и добавляет её в `PATH`. Затем запускает `dotnet run --launch-profile http`.
+Скрипт сначала проверяет пользовательскую установку `%USERPROFILE%\.dotnet\sdk`. Это важно: в системном `PATH` может оказаться только runtime из `C:\Program Files\dotnet`, который не умеет собирать проекты. Если пользовательский SDK найден, скрипт выставляет `DOTNET_ROOT`, добавляет папку в `PATH` и запускает `dotnet run`. Если её нет — ищет `dotnet` в `PATH`. В конце вызывается `dotnet run --launch-profile http`.
 
 ---
 
