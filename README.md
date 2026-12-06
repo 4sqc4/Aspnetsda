@@ -83,7 +83,7 @@
 run.cmd
 ```
 
-Скрипт найдёт SDK в `PATH` или в `%USERPROFILE%\.dotnet`, запустит проект и откроет адрес:
+Скрипт найдёт SDK в `PATH` или в `%USERPROFILE%\.dotnet` и запустит проект. Откройте адрес:
 
 ```text
 http://localhost:5080
