@@ -15,6 +15,9 @@ appsettings.Local.json
 *.pfx
 *.p12
 
+## Генерируется скриптом docs/build_code_guide_docx.py
+docs/cover.png
+
 ## ОС
 .DS_Store
 Thumbs.db
