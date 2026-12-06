@@ -89,6 +89,14 @@ run.cmd
 http://localhost:5080
 ```
 
+### PowerShell-скрипт
+
+```powershell
+.\scripts\run.ps1
+```
+
+Дополнительные аргументы передаются в `dotnet run`, например `.\scripts\run.ps1 --urls http://127.0.0.1:5081`.
+
 ### Вручную
 
 ```powershell
