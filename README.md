@@ -49,6 +49,10 @@
 |---|---|
 | ![Успех](docs/screenshots/success.jpg) | ![Мобильная главная](docs/screenshots/home-mobile.jpg) |
 
+| Мобильный каталог | Мобильное меню |
+|---|---|
+| ![Мобильный каталог](docs/screenshots/catalog-mobile.jpg) | ![Мобильное меню](docs/screenshots/mobile-menu.jpg) |
+
 ---
 
 ## Страницы
