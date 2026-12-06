@@ -1,0 +1,57 @@
+@model TreeProduct
+@{
+    var returnUrl = $"{Context.Request.Path}{Context.Request.QueryString}";
+    var isSoldOut = Model.Stock <= 0;
+}
+<article class="tree-card"
+         data-product-card
+         data-category="@Model.CategoryCode"
+         data-price="@Model.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+         data-height="@Model.Height.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+         data-name="@Model.Name.ToLowerInvariant()">
+    <div class="tree-card__media">
+        <img src="@Model.Image"
+             alt="@Model.Name (@Model.LatinName)"
+             loading="lazy"
+             decoding="async"
+             width="1000"
+             height="1250" />
+        <span class="tree-card__category">@Model.CategoryLabel</span>
+        @if (Model.IsFeatured)
+        {
+            <span class="tree-card__badge">Выбор питомника</span>
+        }
+    </div>
+    <div class="tree-card__body">
+        <p class="tree-card__latin">@Model.LatinName</p>
+        <h3 class="tree-card__title">@Model.Name</h3>
+        <p class="tree-card__description">@Model.ShortDescription</p>
+        <div class="tree-card__meta">
+            <span>@Model.Height.ToString("0.#") м</span>
+            <span>@Model.Age лет</span>
+            <span class="@(isSoldOut ? "is-soldout" : null)">@Model.StockLabel</span>
+        </div>
+        <div class="tree-card__foot">
+            <p class="price">
+                <span class="price__value">@Model.Price.ToString("N0")</span>
+                <span class="price__currency">₽</span>
+            </p>
+            <form method="post"
+                  asp-controller="Cart"
+                  asp-action="Add"
+                  class="tree-card__form"
+                  data-add-form>
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="treeId" value="@Model.Id" />
+                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                <button class="add-button" type="submit" data-add-button disabled="@isSoldOut">
+                    <span>@(isSoldOut ? "Нет в наличии" : "В корзину")</span>
+                    @if (!isSoldOut)
+                    {
+                        <svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg>
+                    }
+                </button>
+            </form>
+        </div>
+    </div>
+</article>

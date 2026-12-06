@@ -1,0 +1,119 @@
+@model Order
+@{
+    ViewData["Title"] = "Заказ принят";
+    ViewData["Description"] = "Заказ в питомнике КРОНА принят. Мы свяжемся с вами, чтобы согласовать доставку и посадку.";
+    ViewData["BodyClass"] = "success-page";
+    var firstName = Model.CustomerName.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "друг";
+    var deliveryLabel = Model.DeliveryMethod switch
+    {
+        DeliveryMethod.Pickup => "Самовывоз из питомника",
+        DeliveryMethod.CityDelivery => "Доставка по городу",
+        DeliveryMethod.Intercity => "Межгородская перевозка",
+        _ => "Согласуем с вами"
+    };
+    var itemCount = Model.Lines.Sum(line => line.Quantity);
+}
+
+<section class="success-hero">
+    <div class="success-hero__rings" aria-hidden="true">
+        <span></span><span></span><span></span>
+    </div>
+    <p class="eyebrow eyebrow--light"><span class="eyebrow__line"></span> Заказ принят</p>
+    <h1>Спасибо,<br /><em>@firstName</em></h1>
+    <p class="success-hero__lead">
+        Мы получили заказ и уже начали собирать документы. Агроном свяжется с вами
+        в течение рабочего дня — уточнит детали и предложит дату.
+    </p>
+    <div class="success-number">
+        <span>Номер заказа</span>
+        <strong>@Model.Number</strong>
+    </div>
+</section>
+
+<section class="success-content">
+    <div class="success-summary">
+        <div class="success-summary__head">
+            <div>
+                <p class="eyebrow">Состав заказа</p>
+                <h2>@itemCount @(itemCount == 1 ? "дерево" : itemCount is >= 2 and <= 4 ? "дерева" : "деревьев")</h2>
+            </div>
+            <span class="status-pill">@Model.Status</span>
+        </div>
+
+        <div class="success-lines">
+            @foreach (var line in Model.Lines)
+            {
+                <div class="success-line">
+                    <div>
+                        <strong>@line.Name</strong>
+                        <span>@line.LatinName · @line.Quantity шт.</span>
+                    </div>
+                    <p>@line.LineTotal.ToString("N0") ₽</p>
+                </div>
+            }
+        </div>
+
+        <dl class="success-meta">
+            <div><dt>Дата заказа</dt><dd>@Model.CreatedAtUtc.ToLocalTime().ToString("dd MMMM yyyy, HH:mm")</dd></div>
+            <div><dt>Способ получения</dt><dd>@deliveryLabel</dd></div>
+            <div><dt>Город</dt><dd>@Model.City</dd></div>
+            <div><dt>Контакт</dt><dd>@Model.Phone</dd></div>
+        </dl>
+
+        <div class="summary-total">
+            <span>Итого по деревьям</span>
+            <strong>@Model.Total.ToString("N0") ₽</strong>
+        </div>
+        <p class="success-summary__note">Доставка и посадка рассчитываются отдельно после разговора с агрономом.</p>
+    </div>
+
+    <div class="success-next">
+        <p class="eyebrow">Что дальше</p>
+        <h2>Три шага<br /><em>до дерева</em></h2>
+        <ol class="success-steps">
+            <li>
+                <span>01</span>
+                <div>
+                    <h3>Звонок агронома</h3>
+                    <p>В течение рабочего дня уточним адрес, подъезд и удобное время.</p>
+                </div>
+            </li>
+            <li>
+                <span>02</span>
+                <div>
+                    <h3>Осмотр и решение</h3>
+                    <p>Привезём дерево, покажем его до выгрузки. Оплата — только после осмотра.</p>
+                </div>
+            </li>
+            <li>
+                <span>03</span>
+                <div>
+                    <h3>Посадка</h3>
+                    <p>Подготовим место, посадим по технологии и оставим памятку по уходу.</p>
+                </div>
+            </li>
+        </ol>
+
+        <div class="success-actions">
+            <a class="button button--dark" asp-controller="Catalog" asp-action="Index">
+                Вернуться в каталог
+                <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+            </a>
+            <a class="text-link" href="tel:+74951234567">
+                <svg class="icon" aria-hidden="true"><use href="#i-phone" /></svg>
+                +7 (495) 123-45-67
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="success-help">
+    <div>
+        <p class="eyebrow">Сохраните номер</p>
+        <h2>@Model.Number</h2>
+    </div>
+    <p>
+        Он понадобится, если вы захотите уточнить статус заказа. Мы свяжемся
+        по указанному телефону@(string.IsNullOrWhiteSpace(Model.Email) ? "." : $" или отправим письмо на {Model.Email}.")
+    </p>
+</section>

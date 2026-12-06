@@ -1,0 +1,14 @@
+* text=auto
+
+# Windows-скрипт должен оставаться с CRLF, иначе cmd.exe путает строки.
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Бинарные файлы не нормализуем.
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.woff2 binary
+*.pdf binary
+*.docx binary
+*.sln binary

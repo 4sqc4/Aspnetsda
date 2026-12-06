@@ -1,0 +1,187 @@
+@model CheckoutPageViewModel
+@{
+    ViewData["Title"] = "Оформление заказа";
+    ViewData["Description"] = "Оформите доставку и посадку деревьев из питомника КРОНА.";
+    ViewData["BodyClass"] = "checkout-page";
+}
+
+<section class="page-intro page-intro--compact">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <a asp-controller="Home" asp-action="Index">Главная</a>
+        <span aria-hidden="true">/</span>
+        <a asp-controller="Cart" asp-action="Index">Корзина</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Оформление</span>
+    </nav>
+
+    <div class="page-intro__grid">
+        <div>
+            <p class="eyebrow"><span class="eyebrow__num">03</span> Почти готово</p>
+            <h1>Оформление<br /><em>заказа</em></h1>
+        </div>
+        <div class="page-intro__aside">
+            <ol class="checkout-steps" aria-label="Этапы оформления">
+                <li class="is-done"><span>01</span> Корзина</li>
+                <li class="is-active"><span>02</span> Данные</li>
+                <li><span>03</span> Подтверждение</li>
+            </ol>
+        </div>
+    </div>
+</section>
+
+<section class="checkout-layout">
+    <form class="checkout-form" method="post" action="/checkout">
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+        <section class="form-section">
+            <div class="form-section__head">
+                <span>01</span>
+                <div>
+                    <h2>Контактные данные</h2>
+                    <p>Чтобы согласовать дату доставки и оставаться на связи.</p>
+                </div>
+            </div>
+            <div class="form-grid">
+                <div class="field">
+                    <label asp-for="Form.CustomerName">Имя и фамилия</label>
+                    <input asp-for="Form.CustomerName" type="text" autocomplete="name" placeholder="Анна Смирнова" />
+                    <span asp-validation-for="Form.CustomerName" class="field-error"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="Form.Phone">Телефон</label>
+                    <input asp-for="Form.Phone" type="tel" autocomplete="tel" placeholder="+7 (999) 123-45-67" />
+                    <span asp-validation-for="Form.Phone" class="field-error"></span>
+                </div>
+                <div class="field field--wide">
+                    <label asp-for="Form.Email">Email <span>необязательно</span></label>
+                    <input asp-for="Form.Email" type="email" autocomplete="email" placeholder="anna@example.com" />
+                    <span asp-validation-for="Form.Email" class="field-error"></span>
+                </div>
+            </div>
+        </section>
+
+        <section class="form-section">
+            <div class="form-section__head">
+                <span>02</span>
+                <div>
+                    <h2>Куда привезти</h2>
+                    <p>Адрес нужен для расчёта доставки. Для самовывоза укажите «питомник».</p>
+                </div>
+            </div>
+            <div class="form-grid">
+                <div class="field">
+                    <label asp-for="Form.City">Город</label>
+                    <input asp-for="Form.City" type="text" autocomplete="address-level2" placeholder="Москва" />
+                    <span asp-validation-for="Form.City" class="field-error"></span>
+                </div>
+                <div class="field field--wide">
+                    <label asp-for="Form.Address">Адрес</label>
+                    <input asp-for="Form.Address" type="text" autocomplete="street-address" placeholder="Улица, дом, участок" />
+                    <span asp-validation-for="Form.Address" class="field-error"></span>
+                </div>
+            </div>
+
+            <fieldset class="delivery-fieldset">
+                <legend>Способ получения</legend>
+                <div class="delivery-options">
+                    <label class="delivery-option" for="delivery-pickup">
+                        <input asp-for="Form.DeliveryMethod" type="radio" value="@DeliveryMethod.Pickup" id="delivery-pickup" />
+                        <span class="delivery-option__check" aria-hidden="true"></span>
+                        <span class="delivery-option__body">
+                            <strong>Самовывоз</strong>
+                            <small>Из питомника в Дмитровском районе. Бесплатно.</small>
+                        </span>
+                    </label>
+                    <label class="delivery-option" for="delivery-city">
+                        <input asp-for="Form.DeliveryMethod" type="radio" value="@DeliveryMethod.CityDelivery" id="delivery-city" />
+                        <span class="delivery-option__check" aria-hidden="true"></span>
+                        <span class="delivery-option__body">
+                            <strong>Доставка по городу</strong>
+                            <small>От 3 500 ₽. Бесплатно при заказе от трёх деревьев.</small>
+                        </span>
+                    </label>
+                    <label class="delivery-option" for="delivery-intercity">
+                        <input asp-for="Form.DeliveryMethod" type="radio" value="@DeliveryMethod.Intercity" id="delivery-intercity" />
+                        <span class="delivery-option__check" aria-hidden="true"></span>
+                        <span class="delivery-option__body">
+                            <strong>Межгород</strong>
+                            <small>Транспортной компанией. Стоимость рассчитает агроном.</small>
+                        </span>
+                    </label>
+                </div>
+            </fieldset>
+        </section>
+
+        <section class="form-section">
+            <div class="form-section__head">
+                <span>03</span>
+                <div>
+                    <h2>Детали</h2>
+                    <p>Всё, что важно знать о участке, подъезде или посадке.</p>
+                </div>
+            </div>
+            <div class="form-grid">
+                <div class="field field--wide">
+                    <label asp-for="Form.Comment">Комментарий <span>необязательно</span></label>
+                    <textarea asp-for="Form.Comment" rows="4" placeholder="Например: узкий въезд, нужна посадка под ключ, есть собака на участке"></textarea>
+                    <span asp-validation-for="Form.Comment" class="field-error"></span>
+                </div>
+            </div>
+
+            <label class="checkbox">
+                <input asp-for="Form.Agreement" type="checkbox" />
+                <span class="checkbox__box" aria-hidden="true">
+                    <svg class="icon"><use href="#i-check" /></svg>
+                </span>
+                <span>Согласен на обработку персональных данных и получение связи по заказу.</span>
+            </label>
+            <span asp-validation-for="Form.Agreement" class="field-error"></span>
+        </section>
+
+        <div class="checkout-submit">
+            <button class="button button--dark button--full" type="submit">
+                Подтвердить заказ
+                <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+            </button>
+            <p>Нажимая кнопку, вы не оплачиваете заказ. Сначала мы свяжемся и согласуем детали.</p>
+        </div>
+    </form>
+
+    <aside class="checkout-summary">
+        <div class="checkout-summary__head">
+            <p class="eyebrow">Ваш заказ</p>
+            <a class="text-link" asp-controller="Cart" asp-action="Index">Изменить</a>
+        </div>
+
+        <div class="checkout-lines">
+            @foreach (var line in Model.Cart.Lines)
+            {
+                <div class="checkout-line">
+                    <img src="@line.Product.Image" alt="@line.Product.Name" width="1000" height="1250" loading="lazy" />
+                    <div>
+                        <strong>@line.Product.Name</strong>
+                        <span>@line.Quantity шт. · @line.Product.Height.ToString("0.#") м</span>
+                    </div>
+                    <p>@line.LineTotal.ToString("N0") ₽</p>
+                </div>
+            }
+        </div>
+
+        <dl class="summary-list">
+            <div><dt>Деревья</dt><dd>@Model.Cart.Subtotal.ToString("N0") ₽</dd></div>
+            <div><dt>Доставка</dt><dd>по согласованию</dd></div>
+            <div><dt>Посадка</dt><dd>по желанию</dd></div>
+        </dl>
+        <div class="summary-total">
+            <span>Предварительно</span>
+            <strong>@Model.Cart.Subtotal.ToString("N0") ₽</strong>
+        </div>
+
+        <div class="checkout-note">
+            <svg class="icon" aria-hidden="true"><use href="#i-shield" /></svg>
+            <p>Оплата после осмотра дерева. Если что-то не устроит — вы вправе отказаться до посадки.</p>
+        </div>
+    </aside>
+</section>

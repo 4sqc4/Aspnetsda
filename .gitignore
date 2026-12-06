@@ -1,0 +1,20 @@
+## .NET build output
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
+## Данные заказов — не коммитим персональные данные покупателей
+Data/orders.json
+Data/orders.json.tmp
+
+## Локальные инструменты и секреты
+.env
+appsettings.Local.json
+*.pfx
+*.p12
+
+## ОС
+.DS_Store
+Thumbs.db

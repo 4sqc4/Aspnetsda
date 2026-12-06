@@ -1,0 +1,182 @@
+@model CartPageViewModel
+@{
+    ViewData["Title"] = "Корзина";
+    ViewData["Description"] = "Ваша корзина в питомнике КРОНА. Проверьте состав заказа и переходите к оформлению доставки и посадки.";
+    ViewData["BodyClass"] = "cart-page";
+    var cart = Model.Cart;
+    var itemWord = cart.ItemCount == 1
+        ? "дерево"
+        : cart.ItemCount is >= 2 and <= 4 ? "дерева" : "деревьев";
+    var uniqueWord = cart.UniqueCount == 1
+        ? "порода"
+        : cart.UniqueCount is >= 2 and <= 4 ? "породы" : "пород";
+}
+
+<section class="page-intro page-intro--compact">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <a asp-controller="Home" asp-action="Index">Главная</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Корзина</span>
+    </nav>
+    <div class="page-intro__grid">
+        <div>
+            <p class="eyebrow"><span class="eyebrow__num">02</span> Ваш выбор</p>
+            <h1>Корзина</h1>
+        </div>
+        <div class="page-intro__aside">
+            @if (!cart.IsEmpty)
+            {
+                <p class="cart-counter">@cart.ItemCount @itemWord · @cart.UniqueCount @uniqueWord</p>
+            }
+            else
+            {
+                <p>Здесь появятся деревья, которые вы выбрали. Начните с коллекции — мы поможем определиться.</p>
+            }
+        </div>
+    </div>
+</section>
+
+@if (cart.IsEmpty)
+{
+    <section class="cart-empty">
+        <div class="cart-empty__art" aria-hidden="true">
+            <svg viewBox="0 0 300 300">
+                <circle cx="150" cy="150" r="145" fill="none" stroke="currentColor" stroke-width="1" opacity=".24" />
+                <circle cx="150" cy="150" r="112" fill="none" stroke="currentColor" stroke-width="1" opacity=".14" />
+                <path d="M150 230V135" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".6" />
+                <path d="M150 180c-45 0-64-29-64-64 40 0 64 19 64 64Z" fill="currentColor" opacity=".1" />
+                <path d="M150 155c40 0 60-25 60-60-38 0-60 20-60 60Z" fill="currentColor" opacity=".18" />
+                <path d="M150 120c-25 0-38-17-38-38 24 0 38 11 38 38Z" fill="currentColor" opacity=".08" />
+                <path d="M95 238h110" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".4" />
+            </svg>
+        </div>
+        <p class="eyebrow">Пока пусто</p>
+        <h2>В корзине ещё<br /><em>не выросло</em> ни одного дерева</h2>
+        <p>Выберите дерево в каталоге — оно появится здесь, а мы сохраним выбор, даже если вы закроете страницу.</p>
+        <a class="button button--dark" asp-controller="Catalog" asp-action="Index">
+            Перейти в каталог
+            <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+        </a>
+    </section>
+}
+else
+{
+    <section class="cart-layout">
+        <div class="cart-main">
+            <div class="cart-main__head">
+                <h2>Состав заказа</h2>
+                <form method="post" asp-controller="Cart" asp-action="Clear" data-confirm="Очистить корзину полностью?">
+                    @Html.AntiForgeryToken()
+                    <button class="text-button" type="submit">Очистить</button>
+                </form>
+            </div>
+
+            <div class="cart-lines">
+                @foreach (var line in cart.Lines)
+                {
+                    <article class="cart-line">
+                        <div class="cart-line__media">
+                            <img src="@line.Product.Image"
+                                 alt="@line.Product.Name"
+                                 width="1000"
+                                 height="1250"
+                                 loading="lazy" />
+                        </div>
+                        <div class="cart-line__info">
+                            <span class="cart-line__category">@line.Product.CategoryLabel · @line.Product.LatinName</span>
+                            <h3>@line.Product.Name</h3>
+                            <p>@line.Product.Height.ToString("0.#") м · @line.Product.Age лет · @line.Product.StockLabel</p>
+                            <span class="cart-line__unit">@line.Product.Price.ToString("N0") ₽ за дерево</span>
+                        </div>
+                        <div class="cart-line__controls">
+                            <form method="post" asp-controller="Cart" asp-action="Update" class="quantity-form">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="treeId" value="@line.Product.Id" />
+                                <button type="submit"
+                                        name="quantity"
+                                        value="@(line.Quantity - 1)"
+                                        class="quantity-button"
+                                        aria-label="Уменьшить количество"
+                                        disabled="@(line.Quantity <= 1)">
+                                    <svg class="icon" aria-hidden="true"><use href="#i-minus" /></svg>
+                                </button>
+                                <span class="quantity-value">@line.Quantity</span>
+                                <button type="submit"
+                                        name="quantity"
+                                        value="@(line.Quantity + 1)"
+                                        class="quantity-button"
+                                        aria-label="Увеличить количество"
+                                        disabled="@(line.Quantity >= line.Product.Stock)">
+                                    <svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg>
+                                </button>
+                            </form>
+
+                            <p class="cart-line__total">@line.LineTotal.ToString("N0") ₽</p>
+
+                            <form method="post" asp-controller="Cart" asp-action="Remove">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="treeId" value="@line.Product.Id" />
+                                <button class="remove-button" type="submit" aria-label="Убрать @line.Product.Name из корзины">
+                                    <svg class="icon" aria-hidden="true"><use href="#i-close" /></svg>
+                                </button>
+                            </form>
+                        </div>
+                    </article>
+                }
+            </div>
+
+            <div class="cart-main__note">
+                <svg class="icon" aria-hidden="true"><use href="#i-truck" /></svg>
+                <p>
+                    Доставка по Москве и области — от 3 500 ₽. При заказе от трёх деревьев
+                    доставка и посадка включены. Точную стоимость подтвердит агроном.
+                </p>
+            </div>
+        </div>
+
+        <aside class="cart-summary">
+            <p class="eyebrow">Итого</p>
+            <h2>Ваш заказ</h2>
+            <dl class="summary-list">
+                <div><dt>Деревья</dt><dd>@cart.Subtotal.ToString("N0") ₽</dd></div>
+                <div><dt>Доставка</dt><dd>рассчитаем</dd></div>
+                <div><dt>Посадка</dt><dd>по желанию</dd></div>
+            </dl>
+            <div class="summary-total">
+                <span>К оплате</span>
+                <strong>@cart.Subtotal.ToString("N0") ₽</strong>
+            </div>
+            <a class="button button--dark button--full" asp-controller="Checkout" asp-action="Index">
+                Оформить заказ
+                <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+            </a>
+            <p class="summary-note">Оплата после осмотра дерева. Предоплата не нужна.</p>
+            <ul class="summary-assurance">
+                <li><svg class="icon" aria-hidden="true"><use href="#i-shield" /></svg> Гарантия приживаемости 2 года</li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-truck" /></svg> Бережная перевозка с комом земли</li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-phone" /></svg> Агроном на связи до и после посадки</li>
+            </ul>
+        </aside>
+    </section>
+}
+
+@if (Model.Recommendations.Count > 0)
+{
+    <section class="section cart-recommendations">
+        <div class="section-head">
+            <div class="section-head__title">
+                <p class="eyebrow">Возможно, понадобится</p>
+                <h2>Хорошо<br /><em>соседствует</em></h2>
+            </div>
+            <div class="section-head__aside">
+                <p>Деревья, которые дополнят композицию и не будут спорить за свет.</p>
+            </div>
+        </div>
+        <div class="tree-grid">
+            @foreach (var tree in Model.Recommendations)
+            {
+                @await Html.PartialAsync("_TreeCard", tree)
+            }
+        </div>
+    </section>
+}

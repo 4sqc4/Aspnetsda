@@ -1,0 +1,265 @@
+@model HomeViewModel
+@{
+    ViewData["Title"] = "Питомник взрослых деревьев";
+    ViewData["Description"] = "КРОНА — питомник взрослых деревьев в Дмитровском районе. Сосна, берёза, ель, дуб, лиственница и пихта с доставкой, посадкой и гарантией.";
+    ViewData["BodyClass"] = "home-page";
+}
+
+<section class="hero">
+    <div class="hero__grain" aria-hidden="true"></div>
+    <div class="hero__content">
+        <p class="eyebrow eyebrow--light reveal" data-reveal>
+            <span class="eyebrow__line"></span>
+            Питомник взрослых деревьев · с 1998
+        </p>
+        <h1 class="hero__title reveal" data-reveal data-reveal-delay="80">
+            Дерево,<br />
+            <em>которое</em><br />
+            переживёт нас
+        </h1>
+        <p class="hero__lead reveal" data-reveal data-reveal-delay="160">
+            Сосны, берёзы и дубы, выращенные в открытом грунте. Привозим бережно,
+            сажаем по технологии и отвечаем за приживаемость два года.
+        </p>
+        <div class="hero__actions reveal" data-reveal data-reveal-delay="240">
+            <a class="button button--cream" asp-controller="Catalog" asp-action="Index">
+                Выбрать дерево
+                <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+            </a>
+            <a class="button button--ghost-light" asp-controller="Home" asp-action="Index" asp-fragment="delivery">
+                Как мы работаем
+            </a>
+        </div>
+        <ul class="hero__facts reveal" data-reveal data-reveal-delay="320">
+            <li><strong>28</strong><span>лет растим<br />деревья</span></li>
+            <li><strong>2 года</strong><span>гарантия<br />приживаемости</span></li>
+            <li><strong>@Model.TreeCount</strong><span>пород<br />в наличии</span></li>
+        </ul>
+    </div>
+
+    <div class="hero__media">
+        <img src="~/images/hero.jpg"
+             alt="Туманный лес, сквозь кроны пробивается солнце"
+             width="2400"
+             height="1600"
+             fetchpriority="high" />
+        <div class="hero__media-shade" aria-hidden="true"></div>
+        <div class="hero__stamp">
+            <span class="hero__stamp-year">1998</span>
+            <span class="hero__stamp-text">год основания<br />питомника</span>
+        </div>
+        <p class="hero__coordinates">56°20′ N · 37°31′ E<br />Дмитровский район</p>
+    </div>
+
+    <a class="hero__scroll" href="#collection" aria-label="Перейти к коллекции">
+        <span>Листайте</span>
+        <svg class="icon" aria-hidden="true"><use href="#i-arrow-down" /></svg>
+    </a>
+</section>
+
+<div class="species-ticker" aria-hidden="true">
+    <div class="species-ticker__track">
+        <span>Сосна обыкновенная</span><i></i>
+        <span>Берёза повислая</span><i></i>
+        <span>Ель европейская</span><i></i>
+        <span>Дуб черешчатый</span><i></i>
+        <span>Лиственница сибирская</span><i></i>
+        <span>Пихта сибирская</span><i></i>
+        <span>Сосна обыкновенная</span><i></i>
+        <span>Берёза повислая</span><i></i>
+        <span>Ель европейская</span><i></i>
+        <span>Дуб черешчатый</span><i></i>
+        <span>Лиственница сибирская</span><i></i>
+        <span>Пихта сибирская</span><i></i>
+    </div>
+</div>
+
+<section class="section collection" id="collection">
+    <div class="section-head">
+        <div class="section-head__title">
+            <p class="eyebrow"><span class="eyebrow__num">01</span> Коллекция</p>
+            <h2>Деревья<br /><em>с характером</em></h2>
+        </div>
+        <div class="section-head__aside">
+            <p>
+                Не саженцы из коробки, а деревья, которые уже прожили в питомнике
+                несколько лет. С крепкой корневой системой и собственной историей.
+            </p>
+            <a class="text-link" asp-controller="Catalog" asp-action="Index">
+                Весь каталог
+                <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+            </a>
+        </div>
+    </div>
+
+    <div class="tree-grid tree-grid--featured">
+        @foreach (var tree in Model.Featured)
+        {
+            @await Html.PartialAsync("_TreeCard", tree)
+        }
+    </div>
+</section>
+
+<section class="about" id="about">
+    <div class="about__inner">
+        <div class="about__media reveal" data-reveal>
+            <img src="~/images/story.jpg"
+                 alt="Солнечный свет в лесу питомника"
+                 width="1600"
+                 height="1200"
+                 loading="lazy" />
+            <p class="about__caption">Питомник КРОНА<br />Дмитровский район, 2026</p>
+        </div>
+        <div class="about__body">
+            <p class="eyebrow eyebrow--light reveal" data-reveal>
+                <span class="eyebrow__num">02</span> О питомнике
+            </p>
+            <h2 class="reveal" data-reveal data-reveal-delay="80">
+                Мы не продаём деревья.<br />
+                Мы сажаем <em>будущее</em>
+            </h2>
+            <p class="about__lead reveal" data-reveal data-reveal-delay="160">
+                В 1998 году мы начали с нескольких грядок сосны. Сегодня КРОНА —
+                это 14 гектаров леса, где каждое дерево растёт на своём месте,
+                а не ждёт отправки в тесном контейнере.
+            </p>
+            <p class="about__text reveal" data-reveal data-reveal-delay="200">
+                Мы знаем каждое дерево по имени — почти буквально. Перед продажей
+                проверяем корневую систему, состояние коры и кроны. Не продаём то,
+                что не посадили бы у себя.
+            </p>
+
+            <div class="about__stats reveal" data-reveal data-reveal-delay="240">
+                <div><strong>14</strong><span>гектаров<br />питомника</span></div>
+                <div><strong>1 200</strong><span>деревьев<br />в год</span></div>
+                <div><strong>98%</strong><span>приживаемость<br />после посадки</span></div>
+            </div>
+
+            <a class="button button--outline-light reveal" data-reveal data-reveal-delay="280"
+               asp-controller="Home" asp-action="Index" asp-fragment="visit">
+                Приехать в питомник
+                <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="section process" id="delivery">
+    <div class="section-head">
+        <div class="section-head__title">
+            <p class="eyebrow"><span class="eyebrow__num">03</span> Как это работает</p>
+            <h2>От идеи<br />до <em>корней</em></h2>
+        </div>
+        <div class="section-head__aside">
+            <p>
+                Один агроном ведёт вас от выбора до первой весны. Без посредников,
+                складских передержек и сюрпризов при выгрузке.
+            </p>
+        </div>
+    </div>
+
+    <div class="process__grid">
+        <article class="process-card reveal" data-reveal>
+            <span class="process-card__num">01</span>
+            <svg class="process-card__icon" aria-hidden="true"><use href="#i-leaf" /></svg>
+            <h3>Выбираете дерево</h3>
+            <p>
+                Показываем фото и параметры, помогаем соотнести высоту с участком.
+                Можно приехать в питомник и выбрать дерево руками — так честнее.
+            </p>
+            <a class="text-link" asp-controller="Catalog" asp-action="Index">Смотреть каталог <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+        </article>
+        <article class="process-card reveal" data-reveal data-reveal-delay="80">
+            <span class="process-card__num">02</span>
+            <svg class="process-card__icon" aria-hidden="true"><use href="#i-truck" /></svg>
+            <h3>Привозим бережно</h3>
+            <p>
+                Копаем с комом земли, упаковываем крону и корни, везём на подготовленной
+                машине. По Москве и области — от 3 500 ₽, при заказе от трёх деревьев бесплатно.
+            </p>
+        </article>
+        <article class="process-card reveal" data-reveal data-reveal-delay="160">
+            <span class="process-card__num">03</span>
+            <svg class="process-card__icon" aria-hidden="true"><use href="#i-shield" /></svg>
+            <h3>Сажаем и отвечаем</h3>
+            <p>
+                Готовим яму, устанавливаем дерево по уровню корневой шейки, мульчируем
+                и оставляем инструкцию. Два года наблюдаем и заменяем, если не прижилось.
+            </p>
+        </article>
+    </div>
+
+    <div class="care-strip">
+        <div><svg class="icon" aria-hidden="true"><use href="#i-shield" /></svg><span>Гарантия приживаемости<br /><strong>2 года</strong></span></div>
+        <div><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg><span>Оплата после осмотра<br /><strong>без предоплаты</strong></span></div>
+        <div><svg class="icon" aria-hidden="true"><use href="#i-phone" /></svg><span>Агроном на связи<br /><strong>7 дней в неделю</strong></span></div>
+    </div>
+</section>
+
+<section class="quote">
+    <img src="~/images/quote.jpg" alt="Силуэты деревьев на закате" width="2400" height="1200" loading="lazy" />
+    <div class="quote__overlay" aria-hidden="true"></div>
+    <figure class="quote__inner">
+        <svg class="quote__mark" aria-hidden="true" viewBox="0 0 48 36"><path d="M0 36V21C0 9 6 2 18 0l3 6c-7 2-10 6-10 11h9v19H0Zm27 0V21C27 9 33 2 45 0l3 6c-7 2-10 6-10 11h9v19H27Z" /></svg>
+        <blockquote>
+            Лучшее время посадить дерево было двадцать лет назад.<br />
+            Следующее — <em>сегодня</em>.
+        </blockquote>
+        <figcaption>Китайская пословица, которую мы вспоминаем каждую весну</figcaption>
+    </figure>
+</section>
+
+<section class="visit" id="visit">
+    <div class="visit__copy">
+        <p class="eyebrow"><span class="eyebrow__num">04</span> Приезжайте</p>
+        <h2>Лучше один раз<br /><em>увидеть</em></h2>
+        <p>
+            Питомник открыт для гостей. Прогуляйтесь между рядами, потрогайте кору,
+            выпейте чай с нашим агрономом. Дерево, выбранное руками, приживается
+            особенно хорошо — проверено.
+        </p>
+        <div class="visit__actions">
+            <a class="button button--dark" href="tel:+74951234567">
+                <svg class="icon" aria-hidden="true"><use href="#i-phone" /></svg>
+                +7 (495) 123-45-67
+            </a>
+            <a class="text-link" asp-controller="Catalog" asp-action="Index">
+                Смотреть каталог
+                <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+            </a>
+        </div>
+    </div>
+
+    <div class="visit__info">
+        <div class="visit__line">
+            <svg class="icon" aria-hidden="true"><use href="#i-pin" /></svg>
+            <div><span>Адрес</span><p>Московская область,<br />Дмитровский район, д. Костино</p></div>
+        </div>
+        <div class="visit__line">
+            <svg class="icon" aria-hidden="true"><use href="#i-clock" /></svg>
+            <div><span>Часы работы</span><p>Понедельник–суббота<br />9:00–18:00</p></div>
+        </div>
+        <div class="visit__line">
+            <svg class="icon" aria-hidden="true"><use href="#i-mail" /></svg>
+            <div><span>Почта</span><p><a href="mailto:hello@krona.forest">hello@krona.forest</a></p></div>
+        </div>
+        <div class="visit__map" aria-hidden="true">
+            <svg viewBox="0 0 320 260" role="presentation">
+                <path d="M0 40h320M0 95h320M0 150h320M0 205h320M40 0v260M105 0v260M175 0v260M245 0v260" />
+                <path class="visit__route" d="M20 240c45-35 50-80 85-92s50 18 78-12 32-60 95-80" />
+                <circle class="visit__point" cx="183" cy="136" r="7" />
+                <circle class="visit__ring" cx="183" cy="136" r="22" />
+            </svg>
+            <span class="visit__map-label">КРОНА</span>
+        </div>
+    </div>
+</section>
+
+<section class="closing">
+    <p class="eyebrow eyebrow--light">Начните с одного дерева</p>
+    <h2>Лес начинается<br /><em>с вас</em></h2>
+    <a class="button button--cream" asp-controller="Catalog" asp-action="Index">
+        Выбрать дерево
+        <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+    </a>
+</section>

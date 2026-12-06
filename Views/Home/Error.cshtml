@@ -1,0 +1,13 @@
+@{
+    ViewData["Title"] = "Что-то пошло не так";
+    ViewData["BodyClass"] = "error-page";
+}
+<section class="error-screen">
+    <p class="eyebrow">Ошибка</p>
+    <h1>Тропинка<br /><em>потерялась</em></h1>
+    <p>Мы не смогли обработать запрос. Попробуйте вернуться на главную или повторить позже.</p>
+    <div class="error-screen__actions">
+        <a class="button button--dark" asp-controller="Home" asp-action="Index">На главную</a>
+        <a class="text-link" asp-controller="Catalog" asp-action="Index">В каталог</a>
+    </div>
+</section>

@@ -1,0 +1,151 @@
+@model CatalogViewModel
+@{
+    ViewData["Title"] = "Каталог деревьев";
+    ViewData["Description"] = "Взрослые деревья из питомника КРОНА: сосна, берёза, ель, дуб, лиственница и пихта. Цены, высота, возраст и наличие.";
+    ViewData["BodyClass"] = "catalog-page";
+    var isAll = string.IsNullOrEmpty(Model.Category);
+    var isConifer = string.Equals(Model.Category, "conifer", StringComparison.OrdinalIgnoreCase);
+    var isDeciduous = string.Equals(Model.Category, "deciduous", StringComparison.OrdinalIgnoreCase);
+    var resultWord = Model.Products.Count == 1
+        ? "дерево"
+        : Model.Products.Count is >= 2 and <= 4 ? "дерева" : "деревьев";
+}
+
+<section class="page-intro">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <a asp-controller="Home" asp-action="Index">Главная</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Каталог</span>
+    </nav>
+
+    <div class="page-intro__grid">
+        <div>
+            <p class="eyebrow"><span class="eyebrow__num">01</span> Коллекция 2026</p>
+            <h1>Каталог<br /><em>деревьев</em></h1>
+        </div>
+        <div class="page-intro__aside">
+            <p>
+                Каждое дерево растёт в открытом грунте и зимует вместе с питомником.
+                Высота и возраст указаны по факту, а не «в среднем по каталогу».
+            </p>
+            <div class="page-intro__facts">
+                <div><span>В наличии</span><strong>@Model.TotalCount деревьев</strong></div>
+                <div><span>Гарантия</span><strong>2 года</strong></div>
+                <div><span>Доставка</span><strong>по Москве и области</strong></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="catalog">
+    <div class="catalog-toolbar">
+        <div class="filter-pills" role="group" aria-label="Фильтр по типу дерева">
+            <a class="filter-pill @(isAll ? "is-active" : null)"
+               asp-action="Index"
+               asp-route-search="@Model.Search">
+                Все <span>@Model.TotalCount</span>
+            </a>
+            <a class="filter-pill @(isConifer ? "is-active" : null)"
+               asp-action="Index"
+               asp-route-category="conifer"
+               asp-route-search="@Model.Search">
+                Хвойные <span>@Model.ConiferCount</span>
+            </a>
+            <a class="filter-pill @(isDeciduous ? "is-active" : null)"
+               asp-action="Index"
+               asp-route-category="deciduous"
+               asp-route-search="@Model.Search">
+                Лиственные <span>@Model.DeciduousCount</span>
+            </a>
+        </div>
+
+        <div class="catalog-tools">
+            <form class="search-field" method="get" asp-action="Index" role="search">
+                @if (!string.IsNullOrEmpty(Model.Category))
+                {
+                    <input type="hidden" name="category" value="@Model.Category" />
+                }
+                <svg class="icon" aria-hidden="true"><use href="#i-leaf" /></svg>
+                <label class="visually-hidden" for="catalog-search">Поиск по каталогу</label>
+                <input id="catalog-search"
+                       type="search"
+                       name="search"
+                       value="@Model.Search"
+                       placeholder="Найти дерево"
+                       autocomplete="off" />
+                <button type="submit" aria-label="Найти">
+                    <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+                </button>
+            </form>
+
+            <label class="sort-field">
+                <span>Сортировка</span>
+                <select data-catalog-sort aria-label="Сортировка деревьев">
+                    <option value="default">По коллекции</option>
+                    <option value="price-asc">Сначала дешевле</option>
+                    <option value="price-desc">Сначала дороже</option>
+                    <option value="height-desc">Сначала выше</option>
+                </select>
+            </label>
+        </div>
+    </div>
+
+    <div class="catalog-status">
+        <p>
+            <span data-result-count>@Model.Products.Count</span>
+            <span data-result-word>@resultWord</span>
+            @if (!string.IsNullOrWhiteSpace(Model.Search))
+            {
+                <span>по запросу «@Model.Search»</span>
+            }
+        </p>
+        @if (!string.IsNullOrWhiteSpace(Model.Search) || !isAll)
+        {
+            <a class="text-link" asp-action="Index">Сбросить фильтры</a>
+        }
+    </div>
+
+    @if (Model.Products.Count > 0)
+    {
+        <div class="tree-grid" data-catalog-grid>
+            @foreach (var tree in Model.Products)
+            {
+                @await Html.PartialAsync("_TreeCard", tree)
+            }
+        </div>
+
+        <div class="catalog-empty" data-catalog-empty hidden>
+            <p class="eyebrow">Ничего не найдено</p>
+            <h2>Попробуйте другое<br /><em>название</em></h2>
+            <p>Например, «сосна», «хвойное» или «Pinus».</p>
+            <a class="button button--dark" asp-action="Index">Показать всё</a>
+        </div>
+    }
+    else
+    {
+        <div class="catalog-empty">
+            <p class="eyebrow">Ничего не найдено</p>
+            <h2>Такого дерева<br /><em>пока нет</em></h2>
+            <p>Мы обновляем коллекцию каждую весну. Напишите нам — подберём похожее.</p>
+            <a class="button button--dark" asp-action="Index">Показать всё</a>
+        </div>
+    }
+</section>
+
+<section class="catalog-note">
+    <div>
+        <p class="eyebrow">Не нашли своё?</p>
+        <h2>Привезём под заказ<br /><em>из питомника</em></h2>
+    </div>
+    <div>
+        <p>
+            В коллекции — только деревья, которые уже готовы к переезду.
+            Если нужна другая порода или высота, позвоните: посмотрим,
+            что есть в закрытой части питомника.
+        </p>
+        <a class="button button--dark" href="tel:+74951234567">
+            <svg class="icon" aria-hidden="true"><use href="#i-phone" /></svg>
+            +7 (495) 123-45-67
+        </a>
+    </div>
+</section>
